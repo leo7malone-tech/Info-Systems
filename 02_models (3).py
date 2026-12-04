@@ -322,14 +322,12 @@ band_change = pd.DataFrame([{"share_same_band": np.mean(band_day.codes == band_b
 print(band_change)
 
 # %% [markdown]
-# ## B6. Out-of-time sampling: deploying the 2024 model on January-June 2025
+# Out-of-time sampling: deploying the 2024 model on January-June 2025
 # The risk scores were trained, validated and tested on 2024 only. Here we "deploy" them
 # unchanged - same models, same weather-issue thresholds, same band cut-offs - on every
 # flight from January to June 2025, as if reviewing performance in real time.
 # Nothing is refitted on 2025 data. Both scores are reviewed on the same six months, which
 # the 2025 weather data fully covers.
-#
-# The 2025 file is made with 01_clean_data.py, pointed at the 2025 flight and weather files.
 
 # %%
 FUTURE_FILE = "data/jfk_2025_clean.csv"
@@ -385,12 +383,12 @@ band_tables_2025["Booking score"].to_csv("outputs/B_2025_booking_bands.csv")
 monthly_review.to_csv("outputs/B_2025_monthly_review.csv", index=False)
 
 # %% [markdown]
-# ## B7. Using the risk score: look up a flight
+# Using the risk score: look up a flight
 # Type your flight on one line. Leave out the weather to get the booking score.
+# Risk score for the same flight at other departure times is also shown.
 
 # %%
 def flight_risk(airline, destination, hour, month_number, day, weather_issue=None):
-    """Chance (%) of a 15+ min delay and risk band. weather_issue None = booking score."""
     score = "Booking score" if weather_issue is None else "Day-of-travel score"
     row = pd.DataFrame([{
         "airline": airline, "month": month_number, "day_of_week": day, "dep_hour": hour,
@@ -410,7 +408,7 @@ while True:
         text = input(f"Airline, destination, hour, month, day (1=Mon), weather issue y/n (optional)\n"
                      f"e.g. {EXAMPLE}: ")
     except EOFError:
-        text = EXAMPLE                                   # no one to type: use the example
+        text = EXAMPLE                            
     try:
         parts = [x.strip().upper() for x in text.split(",")]
         airline, dest, hour, month_no, day = parts[0], parts[1], int(parts[2]), int(parts[3]), int(parts[4])
@@ -424,7 +422,6 @@ while True:
 chance, band = flight_risk(airline, dest, hour, month_no, day, weather)
 print(f"\n{airline} to {dest} at {hour:02d}:00: {chance}% chance of a delay ({band} risk)")
 
-# The same flight at other departure times
 scenarios = pd.DataFrame([{"scenario": "Your flight, by departure hour", "option": f"{h:02d}:00",
                            **dict(zip(["chance_of_delay_%", "risk_band"],
                                       flight_risk(airline, dest, h, month_no, day, weather)))}
@@ -432,7 +429,7 @@ scenarios = pd.DataFrame([{"scenario": "Your flight, by departure hour", "option
 print(scenarios[["option", "chance_of_delay_%", "risk_band"]].to_string(index=False))
 
 # %% [markdown]
-# ## Save results and figures
+# Save results and figures
 
 # %%
 tradeoff.to_csv("outputs/A_precision_recall_tradeoff.csv", index=False)
